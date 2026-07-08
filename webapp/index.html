@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 客户背调工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AI</div>
+          <div>
+            <strong>Brenu</strong>
+            <span>Lead Intelligence</span>
+          </div>
+          <button class="icon-button edit-employee-btn" id="editEmployeeBtn" type="button" title="编辑员工名字"><i data-lucide="edit-2"></i></button>
+        </div>
+
+        <nav class="nav-list" aria-label="主导航">
+          <a class="nav-item is-active" href="#workspace"><i data-lucide="layout-dashboard"></i><span>工作台</span></a>
+          <a class="nav-item" href="#image-intel"><i data-lucide="image-up"></i><span>截图识别</span></a>
+          <a class="nav-item" href="#review"><i data-lucide="message-square-check"></i><span>回复检查</span></a>
+          <a class="nav-item" href="#channels"><i data-lucide="radio-tower"></i><span>渠道入口</span></a>
+          <a class="nav-item" href="#settings"><i data-lucide="sliders-horizontal"></i><span>规则配置</span></a>
+        </nav>
+
+        <div class="sidebar-panel">
+          <span class="panel-label">今日流程</span>
+          <div class="step-row is-done"><span></span>导入客户初表</div>
+          <div class="step-row is-live"><span></span>AI 价值与回复校验</div>
+          <div class="step-row"><span></span>人工复核后触达</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Brenu Customer Ops</p>
+            <h1>AI客户背景调查</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="employee-field" title="导出结果会显示这个名字">
+              <i data-lucide="user-round"></i>
+              <input id="employeeName" type="text" placeholder="你的名字（员工）" autocomplete="off" />
+            </label>
+            <button class="primary-button" id="exportBtn" type="button"><i data-lucide="download"></i><span>导出结果</span></button>
+          </div>
+        </header>
+
+        <section class="metric-grid" aria-label="数据概览">
+          <article class="metric-card">
+            <span>客户总数</span>
+            <strong id="metricTotal">0</strong>
+            <small id="metricValid">等待导入</small>
+          </article>
+          <article class="metric-card">
+            <span>高/中 类客户</span>
+            <strong id="metricQualified">0</strong>
+            <small>建议优先背调</small>
+          </article>
+          <article class="metric-card">
+            <span>平均分</span>
+            <strong id="metricScore">0</strong>
+            <small>按购买信号计算</small>
+          </article>
+          <article class="metric-card accent">
+            <span>需回复复核</span>
+            <strong id="metricReview">0</strong>
+            <small>Facebook / WhatsApp / Email</small>
+          </article>
+        </section>
+
+        <section class="workspace-grid" id="workspace">
+          <div class="upload-zone" id="dropZone">
+            <input id="fileInput" type="file" accept=".csv,.tsv,.json,.xlsx,.xls" hidden />
+            <div class="upload-icon"><i data-lucide="upload-cloud"></i></div>
+            <h2>拖入初步客户数据</h2>
+            <p>支持 CSV、JSON、Excel。字段会自动识别：姓名、电话、公司、邮箱、国家、意向产品、备注、客户来源。</p>
+            <button class="secondary-button" id="chooseFileBtn" type="button"><i data-lucide="folder-open"></i><span>选择文件</span></button>
+            <div class="file-meta" id="fileMeta">未选择文件</div>
+          </div>
+
+          <div class="insight-panel">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">AI Triage</p>
+                <h2>处理策略</h2>
+              </div>
+              <span id="pipelineStatus">待处理</span>
+            </div>
+            <div class="strategy-list">
+              <div><strong>高</strong><span>公司信号强，进入深度背调和定制开发信。</span></div>
+              <div><strong>中</strong><span>信息较完整，先做轻量背调再人工确认。</span></div>
+              <div><strong>低</strong><span>只有电话或弱信息，走基础 SOP 轻触达。</span></div>
+            </div>
+            <div class="date-panel">
+              <label class="field-label" for="dateSelect">按日期处理</label>
+              <div class="date-controls">
+                <select id="dateSelect" disabled>
+                  <option value="">导入后选择日期</option>
+                </select>
+                <input id="dateInput" type="date" disabled />
+              </div>
+              <div class="date-meta" id="dateMeta">会自动识别“日期 / 时间 / 添加时间 / 创建时间”等列。</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="image-intel-section" id="image-intel">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Vision Intelligence</p>
+              <h2>截图 / 照片客户识别</h2>
+            </div>
+            <span id="imageStatus">待上传</span>
+          </div>
+          <div class="image-intel-grid">
+            <div class="image-drop-zone" id="imageDropZone">
+              <input id="imageInput" type="file" accept="image/*" hidden />
+              <div class="upload-icon"><i data-lucide="image-up"></i></div>
+              <h2>拖入聊天截图、名片或主页截图</h2>
+              <p>视觉 AI 会提取姓名、电话、邮箱、公司、国家、产品需求和上下文。没有配置 AI 时，可把截图文字手动粘贴到右侧。</p>
+              <button class="secondary-button" id="chooseImageBtn" type="button"><i data-lucide="folder-open"></i><span>选择图片</span></button>
+              <img id="imagePreview" alt="上传图片预览" />
+            </div>
+
+            <div class="image-result-card">
+              <label class="field-label" for="imageTextInput">图片识别文字 / 手动粘贴</label>
+              <textarea id="imageTextInput" placeholder="可以粘贴截图里的文字，例如姓名、电话、邮箱、公司主页、聊天内容。"></textarea>
+              <div class="button-row">
+                <button class="primary-button" id="analyzeImageBtn" type="button"><i data-lucide="sparkles"></i><span>AI识别图片</span></button>
+                <button class="secondary-button" id="addImageLeadBtn" type="button"><i data-lucide="user-plus"></i><span>加入分析</span></button>
+              </div>
+              <div class="extracted-grid">
+                <div><span>联系人</span><strong id="imgPerson">-</strong></div>
+                <div><span>公司</span><strong id="imgCompany">-</strong></div>
+                <div><span>电话</span><strong id="imgPhone">-</strong></div>
+                <div><span>邮箱</span><strong id="imgEmail">-</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="results-section">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Processed Leads</p>
+              <h2>处理结果</h2>
+              <span id="enrichStatus" class="enrich-status"></span>
+              <div id="enrichProgressContainer" class="enrich-progress-container" hidden>
+                <div class="enrich-progress-bar">
+                  <div id="enrichProgressFill" class="enrich-progress-fill"></div>
+                </div>
+                <span id="enrichProgressText" class="enrich-progress-text"></span>
+              </div>
+            </div>
+            <div class="results-actions">
+              <button class="primary-button" id="enrichAllBtn" type="button"><i data-lucide="zap"></i><span>开始查询</span></button>
+              <button class="primary-button" id="stopEnrichBtn" type="button" hidden><i data-lucide="square"></i><span>停止查询</span></button>
+              <div class="filter-group" role="group" aria-label="客户筛选">
+                <button class="filter-chip is-active" data-filter="all" type="button">全部</button>
+                <button class="filter-chip" data-filter="高" type="button">高</button>
+                <button class="filter-chip" data-filter="中" type="button">中</button>
+                <button class="filter-chip" data-filter="低" type="button">低</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>客户</th>
+                  <th>国家</th>
+                  <th>产品需求</th>
+                  <th>客户来源</th>
+                  <th>价值</th>
+                  <th>MAN</th>
+                  <th>分数</th>
+                  <th>联网资料</th>
+                  <th>下一步</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody">
+                <tr class="empty-row">
+                  <td colspan="11">导入客户表后，这里会显示价值、分数、MAN、客户来源和下一步动作。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="review-grid" id="review">
+          <div class="review-card">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">AI Reply Guard</p>
+                <h2>Facebook AI 回复检查</h2>
+              </div>
+              <span id="replyScore">未检查</span>
+            </div>
+            <label class="field-label" for="replyInput">粘贴 Facebook / WhatsApp / 邮件 AI 回复</label>
+            <textarea id="replyInput" placeholder="例如：Hola, gracias por contactarnos..."></textarea>
+            <div class="button-row">
+              <button class="primary-button" id="checkReplyBtn" type="button"><i data-lucide="scan-text"></i><span>检查回复</span></button>
+              <button class="secondary-button" id="fillReplyBtn" type="button"><i data-lucide="message-circle"></i><span>填入示例</span></button>
+            </div>
+          </div>
+
+          <div class="review-output">
+            <h2>质检结果</h2>
+            <div class="checklist" id="replyChecklist">
+              <div class="check-item muted"><i data-lucide="circle-dashed"></i><span>等待粘贴回复内容</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="channel-section" id="channels">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Channel Command Center</p>
+              <h2>渠道入口</h2>
+            </div>
+          </div>
+          <div class="channel-grid">
+            <article class="channel-card is-clickable" id="fbCard" role="button" tabindex="0">
+              <i data-lucide="messages-square"></i>
+              <strong>Facebook</strong>
+              <span>新客户没提具体需求 → AI 自动发 SOP；点名要某产品 → 转人工。点击进入 →</span>
+            </article>
+            <article class="channel-card is-clickable" id="whatsappCard" role="button" tabindex="0">
+              <i data-lucide="message-circle"></i>
+              <strong>WhatsApp</strong>
+              <span>为高/中价值客户生成 WhatsApp 链接和首次接触消息。点击进入 →</span>
+            </article>
+            <article class="channel-card is-clickable" id="emailCard" role="button" tabindex="0">
+              <i data-lucide="mail"></i>
+              <strong>Email</strong>
+              <span>为公司客户生成多语言开发信（英文/西班牙语/中文）。点击进入 →</span>
+            </article>
+            <article class="channel-card">
+              <i data-lucide="search-check"></i>
+              <strong>公开信息背调</strong>
+              <span>记录官网、LinkedIn、海关、社媒和负面风险信号。</span>
+            </article>
+          </div>
+
+          <div class="fb-panel" id="fbPanel" hidden>
+            <div class="fb-col">
+              <h3><i data-lucide="settings-2"></i> SOP 话术设置</h3>
+              <p class="hint">把你的标准 SOP 话术粘进来（新客户没提具体需求时自动发）。保存在本机浏览器，随时可改。</p>
+              <textarea id="sopInput" placeholder="例如：您好，感谢联系佰雷诺。请问您需要哪类机器？目标产能、所在国家、以及方便的联系方式是？我们的工程师会为您推荐合适型号。"></textarea>
+              <button class="secondary-button" id="saveSopBtn" type="button"><i data-lucide="save"></i><span>保存 SOP</span></button>
+              <span id="sopStatus" class="hint"></span>
+            </div>
+            <div class="fb-col">
+              <h3><i data-lucide="message-square-text"></i> 新客户消息分流</h3>
+              <p class="hint">粘贴客户发来的第一条消息，AI 判断该自动发 SOP 还是转人工。</p>
+              <textarea id="msgInput" placeholder="粘贴客户在 Facebook/WhatsApp 发来的消息……"></textarea>
+              <button class="primary-button" id="triageBtn" type="button"><i data-lucide="git-fork"></i><span>AI 判断</span></button>
+              <span id="triageStatus" class="hint"></span>
+              <div id="triageResult"></div>
+            </div>
+          </div>
+
+          <div class="fb-col" id="humanQueueWrap" hidden>
+            <h3><i data-lucide="user-round-cog"></i> 待人工回复（点名了具体产品）</h3>
+            <div id="humanQueue"></div>
+          </div>
+
+          <div class="fb-panel" id="whatsappPanel" hidden>
+            <div class="fb-col">
+              <h3><i data-lucide="message-circle"></i> WhatsApp 联系</h3>
+              <p class="hint">为客户列表中的高价值客户生成 WhatsApp 链接。</p>
+              <div class="filter-group" role="group" aria-label="筛选条件">
+                <button class="filter-chip is-active" data-filter="high" type="button">高价值</button>
+                <button class="filter-chip" data-filter="medium" type="button">中价值</button>
+                <button class="filter-chip" data-filter="all" type="button">全部</button>
+              </div>
+              <div id="whatsappList" class="customer-list"></div>
+            </div>
+            <div class="fb-col">
+              <h3><i data-lucide="message-circle-text"></i> WhatsApp 消息模板</h3>
+              <p class="hint">选择上面的客户，自动生成 WhatsApp 消息。支持点击链接直接打开 WhatsApp Web。</p>
+              <textarea id="whatsappMsgInput" placeholder="选择一个客户后，会自动生成消息模板…" readonly></textarea>
+              <button class="primary-button" id="openWhatsappBtn" type="button" disabled><i data-lucide="send"></i><span>打开 WhatsApp Web</span></button>
+              <button class="secondary-button" id="copyWhatsappBtn" type="button" disabled><i data-lucide="copy"></i><span>复制消息</span></button>
+            </div>
+          </div>
+
+          <div class="fb-panel" id="emailPanel" hidden>
+            <div class="fb-col">
+              <h3><i data-lucide="mail"></i> Email 开发信</h3>
+              <p class="hint">为公司客户生成正式的英文或西班牙语开发信。可复制到 Gmail 或 Outlook。</p>
+              <div class="form-group">
+                <label class="field-label">选择语言</label>
+                <select id="emailLangSelect">
+                  <option value="en">English (英文)</option>
+                  <option value="es">Español (西班牙语)</option>
+                  <option value="zh">中文</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label">选择客户</label>
+                <div id="emailList" class="customer-list"></div>
+              </div>
+            </div>
+            <div class="fb-col">
+              <h3><i data-lucide="mail-check"></i> 生成的邮件</h3>
+              <div id="emailPreview" class="email-preview" style="background: var(--surface-2); padding: 16px; border-radius: 8px; min-height: 200px; white-space: pre-wrap; word-break: break-word;"></div>
+              <button class="primary-button" id="openGmailBtn" type="button" disabled><i data-lucide="send"></i><span>在 Gmail 中打开</span></button>
+              <button class="secondary-button" id="copyEmailBtn" type="button" disabled><i data-lucide="copy"></i><span>复制邮件</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="search-section">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Enrichment Queue</p>
+              <h2>客户公开信息搜索任务</h2>
+            </div>
+            <button class="secondary-button" id="copySearchBtn" type="button"><i data-lucide="copy"></i><span>复制搜索词</span></button>
+          </div>
+          <div class="search-task-list" id="searchTaskList">
+            <div class="check-item muted"><i data-lucide="circle-dashed"></i><span>从表格或截图加入客户后，会生成 Google、Facebook、LinkedIn、官网和风险关键词。</span></div>
+          </div>
+        </section>
+
+        <section class="settings-section" id="settings">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Rules & Config</p>
+              <h2>规则配置</h2>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <!-- 评分规则 -->
+            <div class="settings-card">
+              <h3><i data-lucide="target"></i> 客户评分规则</h3>
+              <p class="hint">自定义客户价值评分的权重。默认：公司信息占 40%、产品匹配占 30%、联系方式占 30%。</p>
+              <div class="rule-item">
+                <label>公司强信号 (网站/邮箱/地址)</label>
+                <div class="slider-group">
+                  <input type="range" id="scoreCompanyWeight" min="0" max="100" value="40" class="rule-slider" />
+                  <span id="scoreCompanyWeightDisplay">40%</span>
+                </div>
+              </div>
+              <div class="rule-item">
+                <label>产品匹配度 (需求明确)</label>
+                <div class="slider-group">
+                  <input type="range" id="scoreProductWeight" min="0" max="100" value="30" class="rule-slider" />
+                  <span id="scoreProductWeightDisplay">30%</span>
+                </div>
+              </div>
+              <div class="rule-item">
+                <label>联系方式完整性 (邮箱/电话)</label>
+                <div class="slider-group">
+                  <input type="range" id="scoreContactWeight" min="0" max="100" value="30" class="rule-slider" />
+                  <span id="scoreContactWeightDisplay">30%</span>
+                </div>
+              </div>
+              <button class="secondary-button" id="resetScoreRulesBtn" type="button"><i data-lucide="rotate-ccw"></i><span>重置为默认</span></button>
+            </div>
+
+            <!-- 分类阈值 -->
+            <div class="settings-card">
+              <h3><i data-lucide="layers"></i> 客户分类阈值</h3>
+              <p class="hint">定义高/中/低分类的分数范围。默认：高≥70 分，中 40-70 分，低＜40 分。</p>
+              <div class="rule-item">
+                <label>高价值客户下限</label>
+                <div class="slider-group">
+                  <input type="range" id="thresholdHigh" min="0" max="100" value="70" class="rule-slider" />
+                  <span id="thresholdHighDisplay">70</span> 分
+                </div>
+              </div>
+              <div class="rule-item">
+                <label>中价值客户下限</label>
+                <div class="slider-group">
+                  <input type="range" id="thresholdMedium" min="0" max="100" value="40" class="rule-slider" />
+                  <span id="thresholdMediumDisplay">40</span> 分
+                </div>
+              </div>
+              <small style="color: var(--muted);">低价值客户：分数 &lt; <span id="thresholdMediumDisplaySmall">40</span> 分</small>
+              <button class="secondary-button" id="resetThresholdBtn" type="button"><i data-lucide="rotate-ccw"></i><span>重置为默认</span></button>
+            </div>
+
+            <!-- MAN 评分要求 -->
+            <div class="settings-card">
+              <h3><i data-lucide="trending-up"></i> MAN 评分要求</h3>
+              <p class="hint">调整 M、A、N 的分数要求。客户必须达到设定值才算符合要求。</p>
+              <div class="rule-item">
+                <label>M（购买力）最低分数</label>
+                <div class="slider-group">
+                  <input type="range" id="manMoneyScore" min="0" max="100" value="30" class="rule-slider" />
+                  <span id="manMoneyScoreDisplay">30</span> 分
+                </div>
+              </div>
+              <div class="rule-item">
+                <label>A（决策权）最低分数</label>
+                <div class="slider-group">
+                  <input type="range" id="manAuthorityScore" min="0" max="100" value="25" class="rule-slider" />
+                  <span id="manAuthorityScoreDisplay">25</span> 分
+                </div>
+              </div>
+              <div class="rule-item">
+                <label>N（需求）最低分数</label>
+                <div class="slider-group">
+                  <input type="range" id="manNeedScore" min="0" max="100" value="20" class="rule-slider" />
+                  <span id="manNeedScoreDisplay">20</span> 分
+                </div>
+              </div>
+              <small style="color: var(--muted);">总分 = M + A + N（最高 100 分）</small>
+              <button class="secondary-button" id="resetManScoresBtn" type="button"><i data-lucide="rotate-ccw"></i><span>重置为默认</span></button>
+            </div>
+
+            <!-- 黑名单与风险信号 -->
+            <div class="settings-card">
+              <h3><i data-lucide="alert-triangle"></i> 风险信号识别</h3>
+              <p class="hint">添加黑名单关键词或风险信号。匹配这些词的客户会被标记。</p>
+              <label class="field-label">风险关键词（每行一个）</label>
+              <textarea id="riskKeywordsInput" placeholder="例如：
+诈骗
+黑名单
+破产
+停业
+假冒
+信用不良
+..." style="min-height: 120px;"></textarea>
+              <button class="secondary-button" id="saveRiskKeywordsBtn" type="button"><i data-lucide="save"></i><span>保存风险关键词</span></button>
+            </div>
+
+            <!-- 搜索关键词 -->
+            <div class="settings-card">
+              <h3><i data-lucide="search"></i> 联网搜索关键词</h3>
+              <p class="hint">自定义用于 Google、Facebook、LinkedIn 搜索的关键词模板。</p>
+              <label class="field-label">Google 搜索模板</label>
+              <input type="text" id="googleSearchTemplate" placeholder='例如："{company_name}" "{country}" supplier' class="text-input" />
+              <label class="field-label">LinkedIn 搜索模板</label>
+              <input type="text" id="linkedinSearchTemplate" placeholder='例如：site:linkedin.com "{contact_person}" "{company_name}"' class="text-input" />
+              <button class="secondary-button" id="saveSearchTemplatesBtn" type="button"><i data-lucide="save"></i><span>保存搜索模板</span></button>
+            </div>
+
+            <!-- 导出设置 -->
+            <div class="settings-card">
+              <h3><i data-lucide="download"></i> 导出字段配置</h3>
+              <p class="hint">选择导出 Excel 时包含的字段。</p>
+              <div class="checkbox-group">
+                <label><input type="checkbox" id="exportField_contact" checked /> 联系人</label>
+                <label><input type="checkbox" id="exportField_company" checked /> 公司名</label>
+                <label><input type="checkbox" id="exportField_country" checked /> 国家</label>
+                <label><input type="checkbox" id="exportField_product" checked /> 产品需求</label>
+                <label><input type="checkbox" id="exportField_source_table" checked /> 客户来源</label>
+                <label><input type="checkbox" id="exportField_classification" checked /> 价值分类</label>
+                <label><input type="checkbox" id="exportField_score" checked /> 分数</label>
+                <label><input type="checkbox" id="exportField_phone" /> 电话</label>
+                <label><input type="checkbox" id="exportField_email" /> 邮箱</label>
+                <label><input type="checkbox" id="exportField_address" /> 地址</label>
+                <label><input type="checkbox" id="exportField_man" checked /> MAN</label>
+                <label><input type="checkbox" id="exportField_webInfo" checked /> 联网资料</label>
+
+                <hr style="grid-column: 1 / -1; margin: 8px 0; border: none; border-top: 1px solid #ddd;" />
+
+                <label><input type="checkbox" id="exportField_founder" /> 创始人</label>
+                <label><input type="checkbox" id="exportField_foundedYear" /> 成立年份</label>
+                <label><input type="checkbox" id="exportField_companyPhone" /> 企业电话</label>
+                <label><input type="checkbox" id="exportField_companyEmail" /> 企业邮箱</label>
+                <label><input type="checkbox" id="exportField_mainProducts" /> 主营产品</label>
+                <label><input type="checkbox" id="exportField_globalStores" /> 全球门店</label>
+                <label><input type="checkbox" id="exportField_suppliers" /> 供应商</label>
+                <label><input type="checkbox" id="exportField_socialMedia" /> 社媒账号</label>
+                <label><input type="checkbox" id="exportField_chinaPurchase" /> 年中国采购额</label>
+                <label><input type="checkbox" id="exportField_chinaSuppliers" /> 中国供应商</label>
+              </div>
+              <button class="secondary-button" id="saveExportConfigBtn" type="button"><i data-lucide="save"></i><span>保存导出配置</span></button>
+            </div>
+
+            <!-- 快速导入模板 -->
+            <div class="settings-card">
+              <h3><i data-lucide="file-up"></i> 快速导入帮助</h3>
+              <p class="hint">下载导入模板，按模板格式准备你的客户数据。</p>
+              <div class="template-list">
+                <div class="template-item">
+                  <strong>简化版模板</strong>
+                  <small>只需：姓名、电话、公司</small>
+                  <button class="secondary-button" id="downloadSimpleTemplate" type="button"><i data-lucide="download"></i><span>下载</span></button>
+                </div>
+                <div class="template-item">
+                  <strong>完整版模板</strong>
+                  <small>包含：所有字段说明</small>
+                  <button class="secondary-button" id="downloadFullTemplate" type="button"><i data-lucide="download"></i><span>下载</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 系统信息 -->
+            <div class="settings-card">
+              <h3><i data-lucide="info"></i> 系统信息与帮助</h3>
+              <dl class="settings-info">
+                <div><dt>当前版本</dt><dd>1.0.0</dd></div>
+                <div><dt>客户总数</dt><dd id="sysInfoTotal">0</dd></div>
+                <div><dt>高价值客户</dt><dd id="sysInfoHigh">0</dd></div>
+                <div><dt>规则保存状态</dt><dd id="sysInfoSaved" style="color: var(--good);">已保存</dd></div>
+              </dl>
+              <button class="secondary-button" id="exportSettingsBtn" type="button"><i data-lucide="download"></i><span>导出设置</span></button>
+              <button class="secondary-button" id="resetAllSettingsBtn" type="button" style="background: #ff6b6b; color: white;"><i data-lucide="alert-triangle"></i><span>重置所有设置</span></button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="preview-modal" id="previewModal" hidden>
+        <div class="preview-content">
+          <div class="preview-header">
+            <h2>导出预览</h2>
+            <button class="icon-button close-button" id="closePreviewBtn" type="button" title="关闭"><i data-lucide="x"></i></button>
+          </div>
+          <div class="preview-body">
+            <div class="preview-tabs">
+              <button class="preview-tab is-active" data-tab="all">全部客户</button>
+            </div>
+            <div class="preview-table-wrap" id="previewTableWrap">
+              <table class="preview-table">
+                <thead>
+                  <tr>
+                    <th>分组</th>
+                    <th>客户</th>
+                    <th>国家</th>
+                    <th>公司</th>
+                    <th>产品需求</th>
+                    <th>价值</th>
+                    <th>MAN</th>
+                    <th>联网资料</th>
+                    <th>分数</th>
+                  </tr>
+                </thead>
+                <tbody id="previewTableBody">
+                  <tr><td colspan="8" style="text-align: center; color: #999;">正在生成预览...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="preview-footer">
+            <button class="secondary-button" id="cancelPreviewBtn" type="button">取消</button>
+            <button class="primary-button" id="confirmExportBtn" type="button"><i data-lucide="download"></i><span>确认下载</span></button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="detail-drawer" id="detailDrawer" aria-live="polite">
+        <button class="icon-button close-button" id="closeDrawerBtn" type="button" title="关闭"><i data-lucide="x"></i></button>
+        <p class="eyebrow">客户信息</p>
+        <h2 id="drawerName">选择一个客户</h2>
+        <div class="drawer-badges">
+          <span id="drawerClass">-</span>
+          <span id="drawerMan">-</span>
+          <span id="drawerScore">0 分</span>
+        </div>
+        <dl class="detail-list">
+          <div><dt>公司</dt><dd id="drawerCompany">-</dd></div>
+          <div><dt>联系方式</dt><dd id="drawerContact">-</dd></div>
+          <div><dt>需求</dt><dd id="drawerNeed">-</dd></div>
+          <div><dt>判断依据</dt><dd id="drawerReason">-</dd></div>
+          <div><dt>建议动作</dt><dd id="drawerAction">-</dd></div>
+        </dl>
+
+        <!-- MAN 购买能力分析 -->
+        <div class="man-analysis-box" id="manAnalysisBox" hidden>
+          <h3><i data-lucide="trending-up"></i> MAN 购买能力分析</h3>
+          <div class="man-score-card">
+            <div class="man-score-display">
+              <div class="man-score-number" id="manScoreNumber">75</div>
+              <div class="man-score-info">
+                <div class="man-grade" id="manGrade">高</div>
+                <div class="man-risk" id="manRiskLevel">低风险</div>
+              </div>
+            </div>
+          </div>
+          <div class="man-recommendation" id="manRecommendation"></div>
+          <div class="man-details" id="manDetails"></div>
+        </div>
+
+        <!-- 编辑客户信息 -->
+        <div class="edit-section" id="editSection" hidden>
+          <h3><i data-lucide="edit-2"></i> 编辑客户信息</h3>
+          <div class="edit-form">
+            <label class="field-label">联系人</label>
+            <input type="text" id="editContact" placeholder="客户名字" class="edit-input" />
+
+            <label class="field-label">公司</label>
+            <input type="text" id="editCompany" placeholder="公司名" class="edit-input" />
+
+            <label class="field-label">电话</label>
+            <input type="text" id="editPhone" placeholder="电话号码" class="edit-input" />
+
+            <label class="field-label">邮箱</label>
+            <input type="text" id="editEmail" placeholder="邮箱" class="edit-input" />
+
+            <label class="field-label">产品需求</label>
+            <input type="text" id="editProduct" placeholder="产品需求" class="edit-input" />
+
+            <div class="edit-buttons">
+              <button class="secondary-button" id="cancelEditBtn" type="button"><i data-lucide="x"></i><span>取消</span></button>
+              <button class="primary-button" id="saveEditBtn" type="button"><i data-lucide="save"></i><span>保存修改</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="collect-box">
+          <button class="primary-button" id="collectBtn" type="button"><i data-lucide="globe"></i><span>AI 联网搜集资料</span></button>
+          <button class="secondary-button" id="editInfoBtn" type="button"><i data-lucide="edit-2"></i><span>编辑信息</span></button>
+          <span id="collectStatus" class="collect-status"></span>
+          <dl class="detail-list" id="collectResult"></dl>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>
